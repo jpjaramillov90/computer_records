@@ -20,13 +20,11 @@ class MyApp extends StatelessWidget {
           seedColor: Colors.blueAccent,
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(
-          0xFFF2F6FF,
-        ), // fondo suave azul grisáceo
+        scaffoldBackgroundColor: const Color(0xFFF2F6FF),
         appBarTheme: const AppBarTheme(
           elevation: 0,
           foregroundColor: Colors.white,
-          backgroundColor: Colors.transparent, // lo controlamos con degradado
+          backgroundColor: Colors.transparent,
           centerTitle: true,
           titleTextStyle: TextStyle(
             color: Colors.white,
@@ -42,7 +40,7 @@ class MyApp extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blueAccent,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
+            shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(8)),
             ),
             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -103,9 +101,32 @@ class _ComputerListScreenState extends State<ComputerListScreen> {
     );
   }
 
+  // Función de eliminación con confirmación
   void _delete(int id) async {
-    await ComputerDatabase.instance.deleteComputer(id);
-    setState(() => _refresh());
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmar eliminación'),
+        content: const Text(
+          '¿Está seguro de que desea eliminar esta computadora?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await ComputerDatabase.instance.deleteComputer(id);
+      setState(() => _refresh());
+    }
   }
 
   @override
